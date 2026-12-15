@@ -3,25 +3,40 @@ import Foundation
 /// Shared ISO 8601 date formatting used by the GPX typed API.
 enum GPXDateFormatter {
 
+    private nonisolated(unsafe) static let internetFormatter = isoFormatter(withOptions: [.withInternetDateTime])
+    private nonisolated(unsafe) static let fractionalFormatter = isoFormatter(withOptions: [.withInternetDateTime, .withFractionalSeconds])
+
     static func parse(_ string: String) -> Date? {
-        let formatters: [ISO8601DateFormatter] = [
-            isoFormatter(withOptions: [.withInternetDateTime, .withFractionalSeconds]),
-            isoFormatter(withOptions: [.withInternetDateTime]),
-        ]
-        for f in formatters {
-            if let date = f.date(from: string) { return date }
+        if #available(watchOS 8, *) {
+            styledParse(string)
+        } else {
+            cachedFormattersParse(string)
         }
-        return nil
     }
 
     static func format(_ date: Date) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return f.string(from: date)
+        if #available(watchOS 8, *) {
+            Date.ISO8601FormatStyle(includingFractionalSeconds: true).format(date)
+        } else {
+            fractionalFormatter.string(from: date)
+        }
+    }
+
+    @available(watchOS 8, *)
+    private static func styledParse(_ string: String) -> Date? {
+        if let standard = try? Date.ISO8601FormatStyle().parse(string) {
+            standard
+        } else {
+            try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(string)
+        }
+    }
+
+    private static func cachedFormattersParse(_ string: String) -> Date? {
+        internetFormatter.date(from: string) ?? fractionalFormatter.date(from: string)
     }
 
     private static func isoFormatter(
-        withOptions options: ISO8601DateFormatter.Options
+        withOptions options: ISO8601DateFormatter.Options,
     ) -> ISO8601DateFormatter {
         let f = ISO8601DateFormatter()
         f.formatOptions = options

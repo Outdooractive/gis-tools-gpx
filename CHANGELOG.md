@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 3.0.1 - 2026-12-18
+
+### Changed
+
+- Improved GPX `<time>` parsing performance by caching date formatters and
+  using `Date.ISO8601FormatStyle` where available.
+- Fractional-second timestamps preserve sub-millisecond precision when parsed
+  with `Date.ISO8601FormatStyle`; written timestamps remain rounded to
+  milliseconds.
+
+### Tests
+
+- Added date formatter tests covering valid and invalid inputs, fractional
+  seconds, timezone offsets, and round-tripping.
+
 ## 3.0.0 - 2026-10-30
 
 ### Dependency
